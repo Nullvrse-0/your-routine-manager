@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daily Routine Manager</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Segoe UI,sans-serif}
+
+/* 🌃 BACKGROUND */
+body{
+  min-height:100vh;
+  color:#e5e7eb;
+  background:
+   linear-gradient(to bottom,rgba(2,6,23,.85),rgba(2,6,23,.95)),
+   url("https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=1950&q=80")
+   center/cover fixed;
+  overflow-x:hidden;
+  position:relative;
+}
+
+/* 🥷 SHADOW VIBE */
+body::after{
+  content:"";
+  position:fixed;
+  bottom:-40px;
+  left:50%;
+  transform:translateX(-50%);
+  width:320px;height:320px;
+  background:radial-gradient(circle,#000 35%,transparent 70%);
+  opacity:.45;
+  z-index:-1;
+}
+
+/* SECTIONS */
+section{
+  min-height:100vh;
+  padding:40px 20px;
+  display:none;
+  text-align:center;
+}
+section.active{display:block}
+
+/* 3D TEXT */
+h1,h2{
+  margin-bottom:12px;
+  text-shadow:2px 2px 0 #1e40af,4px 4px 0 #2563eb,6px 6px 12px #60a5fa;
+}
+
+/* BUTTONS */
+button{
+  padding:14px 32px;
+  border:none;
+  border-radius:18px;
+  background:linear-gradient(135deg,#1e40af,#2563eb);
+  color:white;
+  cursor:pointer;
+  margin:10px;
+  box-shadow:0 6px 0 #1e3a8a,0 12px 25px rgba(0,0,0,.5);
+}
+button:hover{transform:translateY(-3px) scale(1.05)}
+
+/* CARD */
+.card{
+  max-width:460px;
+  margin:20px auto;
+  background:rgba(17,24,39,.9);
+  padding:22px;
+  border-radius:18px;
+  box-shadow:0 25px 50px rgba(0,0,0,.6);
+}
+
+/* INPUT */
+input{
+  width:100%;
+  padding:12px;
+  border-radius:10px;
+  border:none;
+  margin-top:10px;
+}
+
+/* ROUTINE ROW */
+.row{
+  display:flex;
+  justify-content:space-between;
+  padding:10px 0;
+  border-bottom:1px solid #334155;
+}
+.row span:first-child{color:#60a5fa}
+
+/* TAG */
+.tag{
+  background:rgba(30,64,175,.35);
+  padding:6px 12px;
+  border-radius:10px;
+  text-shadow:1px 1px 6px #3b82f6;
+}
+
+/* PROFILE BADGE */
+.badge{
+  background:#020617;
+  border-radius:20px;
+  padding:25px;
+  box-shadow:0 0 25px #2563eb;
+}
+
+/* CUSTOM ROUTINE */
+#customBox{display:none;margin-top:20px}
+</style>
+</head>
+
+<body>
+
+<!-- LANDING -->
+<section id="landing" class="active">
+  <h1>WELCOME</h1>
+  <p>Your Daily Routine Manager</p>
+  <p style="font-size:.85rem">Developed by the NULL — <b>Piyush</b></p>
+  <button onclick="go('name')">ENTER</button>
+</section>
+
+<!-- NAME -->
+<section id="name">
+  <h2>Tell me who are you 🤝</h2>
+  <div class="card">
+    <input id="username" placeholder="Your name">
+    <button onclick="saveName()">Continue</button>
+  </div>
+</section>
+
+<!-- HELLO -->
+<section id="hello">
+  <h2 id="helloText"></h2>
+  <p>I designed this for you 💙</p>
+  <button onclick="go('routine')">COME HERE ➡️</button>
+</section>
+
+<!-- ROUTINE -->
+<section id="routine">
+  <h2>Your Daily Routine 🗓️</h2>
+
+  <div class="card">
+    <div class="row"><span>5:00 AM</span><span>Wake up ☀️</span></div>
+    <div class="row"><span>5:15</span><span>Workout 💪</span></div>
+    <div class="row"><span>6:00</span><span>Skin Care 🧴</span></div>
+    <div class="row"><span>6:30</span><span>Study 📚</span></div>
+    <div class="row"><span>7:40</span><span>School 🎒</span></div>
+    <div class="row"><span>Evening</span><span>Coding 💻</span></div>
+  </div>
+
+  <button onclick="toggleCustom()">➕ Customize My Routine</button>
+
+  <div id="customBox" class="card">
+    <input id="ctime" placeholder="Time">
+    <input id="ctask" placeholder="Task">
+    <button onclick="addRoutine()">ADD</button>
+    <div id="customList"></div>
+  </div>
+
+  <button onclick="go('tracker')">Start Tracking</button>
+</section>
+
+<!-- TRACKER -->
+<section id="tracker">
+  <h2>Daily Tracker ✅</h2>
+
+  <div class="card">
+    <div class="row"><span>Workout 💪</span><input type="checkbox" onchange="tick(this)"></div>
+    <div class="row"><span>Study 📚</span><input type="checkbox" onchange="tick(this)"></div>
+    <div class="row"><span>Coding 💻</span><input type="checkbox" onchange="tick(this)"></div>
+    <div class="row"><span>Skin Care 🧴</span><input type="checkbox" onchange="tick(this)"></div>
+
+    <hr style="margin:15px 0;opacity:.3">
+
+    <p>⭐ XP: <span id="xp" class="tag">0</span></p>
+    <p>🏅 Medal: <span id="medal" class="tag">🥉 Bronze</span></p>
+    <p>🔥 Streak: <span id="streak" class="tag">0</span></p>
+
+    <button onclick="go('profile')">🪪 View Profile</button>
+    <button onclick="go('routine')">⬅ Back</button>
+  </div>
+</section>
+
+<!-- PROFILE -->
+<section id="profile">
+  <h2>My Profile 🪪</h2>
+  <div class="card badge">
+    <p>👤 <b id="pname"></b></p>
+    <p>⭐ XP: <span id="pxp"></span></p>
+    <p>🏅 Medal: <span id="pmedal"></span></p>
+    <p>🔥 Streak: <span id="pstreak"></span></p>
+    <p>🏷️ Title: <span id="ptitle"></span></p>
+  </div>
+  <button onclick="go('tracker')">⬅ Back</button>
+</section>
+
+<script>
+const sections=document.querySelectorAll("section");
+function go(id){
+ sections.forEach(s=>s.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+}
+
+/* NAME */
+function saveName(){
+ const n=username.value||"Legend";
+ localStorage.setItem("user",n);
+ helloText.innerText=`Hlw ${n} bro 👋`;
+ go("hello");
+}
+
+/* CUSTOM ROUTINE */
+let routines=JSON.parse(localStorage.getItem("routines"))||[];
+function toggleCustom(){
+ customBox.style.display=customBox.style.display==="block"?"none":"block";
+ render();
+}
+function addRoutine(){
+ if(!ctime.value||!ctask.value)return;
+ routines.push({t:ctime.value,task:ctask.value});
+ localStorage.setItem("routines",JSON.stringify(routines));
+ ctime.value="";ctask.value="";
+ render();
+}
+function render(){
+ customList.innerHTML="";
+ routines.forEach(r=>{
+  customList.innerHTML+=`<div class="row"><span>${r.t}</span><span>${r.task}</span></div>`;
+ });
+}
+
+/* TRACKER LOGIC */
+let xp=Number(localStorage.getItem("xp"))||0;
+let streak=Number(localStorage.getItem("streak"))||0;
+xpEl.innerText=xp;streakEl.innerText=streak;medalEl.innerText=getMedal();
+
+function tick(box){
+ if(box.checked){xp+=10;streak++;}
+ else{xp-=10;if(xp<0)xp=0;}
+ localStorage.setItem("xp",xp);
+ localStorage.setItem("streak",streak);
+ xpEl.innerText=xp;streakEl.innerText=streak;medalEl.innerText=getMedal();
+}
+
+function getMedal(){
+ if(xp>=500)return "👑 Legend";
+ if(xp>=300)return "🥇 Gold";
+ if(xp>=150)return "🥈 Silver";
+ if(xp>=50)return "🥉 Bronze";
+ return "Beginner";
+}
+
+/* PROFILE UPDATE */
+function updateProfile(){
+ pname.innerText=localStorage.getItem("user");
+ pxp.innerText=xp;
+ pmedal.innerText=getMedal();
+ pstreak.innerText=streak;
+ ptitle.innerText=
+  xp>=500?"Legendary":
+  xp>=300?"Discipline Beast":
+  xp>=150?"Consistent":
+  xp>=50?"Focused":"Beginner";
+}
+setInterval(updateProfile,500);
+</script>
+
+</body>
+</html>
